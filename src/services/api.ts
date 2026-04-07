@@ -17,55 +17,65 @@ export interface AssetData {
 const YAHOO_URL = 'https://query1.finance.yahoo.com/v8/finance/chart';
 const CORS_PROXY = 'https://api.allorigins.win/raw?url=';
 
-// Comprehensive mock data for a "premium" fallback experience
+// Deterministic mock data generator for a consistent fallback experience
+const generateMockHistory = (basePrice: number, volatility: number, count: number, daysInterval: number, currentPrice: number) => {
+  const data = Array.from({ length: count }, (_, i) => {
+    const daysAgo = (count - 1 - i) * daysInterval;
+    const date = Date.now() - daysAgo * 86400000;
+    
+    // Seed advances 1 unit per 30 days. basePrice acts as a unique offset per asset.
+    const seed = (date / (86400000 * 30)) + (basePrice % 100); 
+    
+    // Combination of low, medium, and high frequency trends for realism
+    const noise = (
+      Math.sin(seed * 1) * 0.5 +      // Slow multi-month trend
+      Math.cos(seed * 3) * 0.3 +      // Monthly swings
+      Math.sin(seed * 10) * 0.2       // Quick daily/weekly jiggles
+    ) * volatility;
+    
+    return { date, rawPrice: basePrice + noise };
+  });
+
+  // Shift the entire curve so the final point perfectly matches the current live/fixed price
+  const lastRawPrice = data[data.length - 1].rawPrice;
+  const offset = currentPrice - lastRawPrice;
+  
+  return data.map(pt => ({
+    date: pt.date,
+    price: pt.rawPrice + offset
+  }));
+};
+
 const MOCK_DATA: Record<string, AssetData> = {
   'AAPL': {
-    symbol: 'AAPL',
-    name: 'Apple Inc.',
-    price: 259.07,
-    change24h: 1.23,
-    history1M: Array.from({ length: 30 }, (_, i) => ({ date: Date.now() - (30 - i) * 86400000, price: 240 + Math.random() * 20 })),
-    history1Y: Array.from({ length: 52 }, (_, i) => ({ date: Date.now() - (52 - i) * 7 * 86400000, price: 200 + Math.random() * 60 })),
+    symbol: 'AAPL', name: 'Apple Inc.', price: 259.07, change24h: 1.23,
+    history1M: generateMockHistory(240, 20, 30, 1, 259.07),
+    history1Y: generateMockHistory(240, 60, 52, 7, 259.07),
   },
   'AMZN': {
-    symbol: 'AMZN',
-    name: 'Amazon.com',
-    price: 212.49,
-    change24h: 1.29,
-    history1M: Array.from({ length: 30 }, (_, i) => ({ date: Date.now() - (30 - i) * 86400000, price: 190 + Math.random() * 25 })),
-    history1Y: Array.from({ length: 52 }, (_, i) => ({ date: Date.now() - (52 - i) * 7 * 86400000, price: 150 + Math.random() * 70 })),
+    symbol: 'AMZN', name: 'Amazon.com', price: 212.49, change24h: 1.29,
+    history1M: generateMockHistory(190, 25, 30, 1, 212.49),
+    history1Y: generateMockHistory(190, 70, 52, 7, 212.49),
   },
   'NVDA': {
-    symbol: 'NVDA',
-    name: 'NVIDIA Corp.',
-    price: 176.55,
-    change24h: -0.47,
-    history1M: Array.from({ length: 30 }, (_, i) => ({ date: Date.now() - (30 - i) * 86400000, price: 160 + Math.random() * 20 })),
-    history1Y: Array.from({ length: 52 }, (_, i) => ({ date: Date.now() - (52 - i) * 7 * 86400000, price: 100 + Math.random() * 90 })),
+    symbol: 'NVDA', name: 'NVIDIA Corp.', price: 176.55, change24h: -0.47,
+    history1M: generateMockHistory(160, 20, 30, 1, 176.55),
+    history1Y: generateMockHistory(160, 90, 52, 7, 176.55),
   },
   'TSLA': {
-    symbol: 'TSLA',
-    name: 'Tesla Inc.',
-    price: 353.40,
-    change24h: -1.99,
-    history1M: Array.from({ length: 30 }, (_, i) => ({ date: Date.now() - (30 - i) * 86400000, price: 320 + Math.random() * 40 })),
-    history1Y: Array.from({ length: 52 }, (_, i) => ({ date: Date.now() - (52 - i) * 7 * 86400000, price: 200 + Math.random() * 180 })),
+    symbol: 'TSLA', name: 'Tesla Inc.', price: 353.40, change24h: -1.99,
+    history1M: generateMockHistory(320, 40, 30, 1, 353.40),
+    history1Y: generateMockHistory(320, 180, 52, 7, 353.40),
   },
   'BTC': {
-    symbol: 'BTC',
-    name: 'Bitcoin',
-    price: 69629.00,
-    change24h: 3.29,
-    history1M: Array.from({ length: 30 }, (_, i) => ({ date: Date.now() - (30 - i) * 86400000, price: 65000 + Math.random() * 6000 })),
-    history1Y: Array.from({ length: 52 }, (_, i) => ({ date: Date.now() - (52 - i) * 7 * 86400000, price: 40000 + Math.random() * 35000 })),
+    symbol: 'BTC', name: 'Bitcoin', price: 69629.00, change24h: 3.29,
+    history1M: generateMockHistory(65000, 6000, 30, 1, 69629.00),
+    history1Y: generateMockHistory(65000, 35000, 52, 7, 69629.00),
   },
   '^GSPC': {
-    symbol: '^GSPC',
-    name: 'S&P 500',
-    price: 5985.91,
-    change24h: 0.16,
-    history1M: Array.from({ length: 30 }, (_, i) => ({ date: Date.now() - (30 - i) * 86400000, price: 5800 + Math.random() * 200 })),
-    history1Y: Array.from({ length: 52 }, (_, i) => ({ date: Date.now() - (52 - i) * 7 * 86400000, price: 5000 + Math.random() * 1000 })),
+    symbol: '^GSPC', name: 'S&P 500', price: 5985.91, change24h: 0.16,
+    history1M: generateMockHistory(5800, 200, 30, 1, 5985.91),
+    history1Y: generateMockHistory(5800, 1000, 52, 7, 5985.91),
   }
 };
 
