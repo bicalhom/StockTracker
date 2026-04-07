@@ -1,0 +1,70 @@
+.asset-card {
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
+  position: relative;
+  overflow: hidden;
+}
+
+.asset-card::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 4px;
+  height: 100%;
+  background-color: var(--card-accent);
+  opacity: 0.8;
+  border-radius: 4px 0 0 4px;
+}
+
+.card-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+}
+
+.asset-symbol {
+  font-size: 1.25rem;
+  font-weight: 700;
+  color: var(--text-primary);
+  margin: 0;
+}
+
+.asset-name {
+  font-size: 0.875rem;
+  color: var(--text-secondary);
+}
+
+.asset-price-col {
+  text-align: right;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+}
+
+.asset-price {
+  font-size: 1.25rem;
+  font-weight: 600;
+}
+
+.asset-change {
+  display: flex;
+  align-items: center;
+  gap: 0.25rem;
+  font-size: 0.875rem;
+  font-weight: 500;
+}
+
+.asset-change.positive {
+  color: var(--color-positive);
+}
+
+.asset-change.negative {
+  color: var(--color-negative);
+}
+
+.card-chart {
+  margin-top: auto;
+}
